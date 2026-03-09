@@ -1,0 +1,50 @@
+<%- include('../partials/header', { title, user }) %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Suites</h1>
+      <p class="mt-1 text-sm text-gray-500"><%= suites.length %> suite<%= suites.length !== 1 ? 's' : '' %></p>
+    </div>
+    <a href="/suites/new" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">+ New Suite</a>
+  </div>
+
+  <% if (suites.length === 0) { %>
+  <div class="rounded-lg border border-dashed border-gray-300 p-12 text-center">
+    <p class="text-sm text-gray-500">No suites yet.</p>
+    <a href="/suites/new" class="mt-2 inline-block text-sm text-indigo-600 hover:underline">Create your first suite →</a>
+  </div>
+  <% } else { %>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <% suites.forEach(suite => { %>
+    <%
+      const lastRun = suite.runs[0];
+      const statusColors = { PASSED:'bg-green-100 text-green-800', FAILED:'bg-red-100 text-red-800', ERROR:'bg-orange-100 text-orange-800', RUNNING:'bg-blue-100 text-blue-800', PENDING:'bg-yellow-100 text-yellow-800', CANCELLED:'bg-gray-100 text-gray-800' };
+      const color = lastRun ? (statusColors[lastRun.status] || 'bg-gray-100 text-gray-800') : null;
+    %>
+    <a href="/suites/<%= suite.id %>" class="block rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
+      <div class="flex items-start justify-between">
+        <div class="min-w-0">
+          <h3 class="truncate text-base font-semibold text-gray-900"><%= suite.name %></h3>
+          <p class="mt-0.5 text-sm text-gray-500"><%= suite.environment %></p>
+        </div>
+        <% if (!suite.isActive) { %>
+        <span class="ml-2 shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">Inactive</span>
+        <% } %>
+      </div>
+      <% if (suite.description) { %>
+      <p class="mt-2 text-sm text-gray-600 line-clamp-2"><%= suite.description %></p>
+      <% } %>
+      <div class="mt-4 flex items-center justify-between text-xs text-gray-500">
+        <span><%= suite._count.scripts %> script<%= suite._count.scripts !== 1 ? 's' : '' %> · <%= suite._count.runs %> run<%= suite._count.runs !== 1 ? 's' : '' %></span>
+        <% if (lastRun && color) { %>
+        <span class="rounded-full px-2 py-0.5 font-medium <%= color %>"><%= lastRun.status %></span>
+        <% } %>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

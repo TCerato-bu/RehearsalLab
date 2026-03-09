@@ -1,0 +1,10 @@
+<%- include('partials/header', { title: title || 'Error', user: user || null }) %>
+
+<div class="flex min-h-[50vh] flex-col items-center justify-center text-center">
+  <p class="text-6xl font-bold text-gray-200"><%= status || 500 %></p>
+  <h1 class="mt-4 text-2xl font-bold text-gray-900"><%= title || 'Error' %></h1>
+  <p class="mt-2 text-sm text-gray-500"><%= message || 'Something went wrong.' %></p>
+  <a href="/" class="mt-6 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Go Home</a>
+</div>
+
+<%- include('partials/footer') %>

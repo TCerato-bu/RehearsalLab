@@ -1,0 +1,66 @@
+<%- include('../partials/header', { title, user }) %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Runs</h1>
+      <p class="mt-1 text-sm text-gray-500"><%= total %> total run<%= total !== 1 ? 's' : '' %></p>
+    </div>
+  </div>
+
+  <div class="rounded-lg border border-gray-200 bg-white shadow-sm overflow-hidden">
+    <% if (runs.length === 0) { %>
+    <p class="px-5 py-12 text-center text-sm text-gray-500">No runs yet. Go to a suite and click "Run Now".</p>
+    <% } else { %>
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Suite</th>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Environment</th>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Trigger</th>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Tests</th>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Duration</th>
+          <th class="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Date</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100 bg-white">
+        <% runs.forEach(run => { %>
+        <%
+          const statusColors = { PENDING:'bg-yellow-100 text-yellow-800', RUNNING:'bg-blue-100 text-blue-800', PASSED:'bg-green-100 text-green-800', FAILED:'bg-red-100 text-red-800', CANCELLED:'bg-gray-100 text-gray-800', ERROR:'bg-orange-100 text-orange-800' };
+          const color = statusColors[run.status] || 'bg-gray-100 text-gray-800';
+        %>
+        <tr class="cursor-pointer hover:bg-gray-50" onclick="location.href='/runs/<%= run.id %>'">
+          <td class="px-5 py-3 text-sm font-medium text-gray-900"><%= run.suite.name %></td>
+          <td class="px-5 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-medium <%= color %>"><%= run.status %></span></td>
+          <td class="px-5 py-3 text-sm text-gray-600"><%= run.environment %></td>
+          <td class="px-5 py-3 text-sm text-gray-600"><%= run.trigger %></td>
+          <td class="px-5 py-3 text-sm text-gray-600">
+            <% if (run.totalTests > 0) { %><span class="text-green-600"><%= run.passedTests %>✓</span> / <span class="text-red-600"><%= run.failedTests %>✗</span><% } else { %>—<% } %>
+          </td>
+          <td class="px-5 py-3 text-sm text-gray-500"><%= run.durationMs ? (run.durationMs/1000).toFixed(1)+'s' : '—' %></td>
+          <td class="px-5 py-3 text-sm text-gray-500"><%= new Date(run.createdAt).toLocaleString() %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+    <div class="flex items-center justify-between border-t border-gray-200 px-5 py-3">
+      <p class="text-sm text-gray-500">Page <%= page %> of <%= totalPages %></p>
+      <div class="flex gap-2">
+        <% if (page > 1) { %>
+        <a href="/runs?page=<%= page - 1 %>" class="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-50">← Prev</a>
+        <% } %>
+        <% if (page < totalPages) { %>
+        <a href="/runs?page=<%= page + 1 %>" class="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-50">Next →</a>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

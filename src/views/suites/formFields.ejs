@@ -1,0 +1,56 @@
+<div>
+  <label class="block text-sm font-medium text-gray-700">Name <span class="text-red-500">*</span></label>
+  <input type="text" name="name" value="<%= values.name || '' %>" required
+    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none sm:text-sm"
+    placeholder="Checkout Regression" />
+</div>
+
+<div>
+  <label class="block text-sm font-medium text-gray-700">Description</label>
+  <textarea name="description" rows="2"
+    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none sm:text-sm"
+    placeholder="Optional description..."><%= values.description || '' %></textarea>
+</div>
+
+<div class="grid grid-cols-2 gap-4">
+  <div>
+    <label class="block text-sm font-medium text-gray-700">Environment</label>
+    <input type="text" name="environment" value="<%= values.environment || 'staging' %>"
+      class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none sm:text-sm"
+      placeholder="staging" />
+  </div>
+  <div>
+    <label class="block text-sm font-medium text-gray-700">Parallel Workers</label>
+    <input type="number" name="parallelWorkers" value="<%= values.parallelWorkers || 1 %>" min="1" max="16"
+      class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none sm:text-sm" />
+  </div>
+</div>
+
+<div>
+  <label class="block text-sm font-medium text-gray-700">Cron Schedule</label>
+  <input type="text" name="cronSchedule" value="<%= values.cronSchedule || '' %>"
+    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none sm:text-sm"
+    placeholder="0 2 * * * (nightly at 2am UTC)" />
+  <p class="mt-1 text-xs text-gray-500">Leave blank for manual/webhook-only runs.</p>
+</div>
+
+<div>
+  <label class="block text-sm font-medium text-gray-700">Notification Emails</label>
+  <input type="text" name="notifyEmails" value="<%= (values.notifyEmails || []).join ? (values.notifyEmails || []).join(', ') : (values.notifyEmails || '') %>"
+    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none sm:text-sm"
+    placeholder="user@example.com, other@example.com" />
+  <p class="mt-1 text-xs text-gray-500">Comma-separated. Receive alerts on failure.</p>
+</div>
+
+<div class="flex items-center gap-6">
+  <label class="flex items-center gap-2 text-sm text-gray-700">
+    <input type="checkbox" name="notifyOnFailure" <%= (values.notifyOnFailure === 'on' || values.notifyOnFailure === true) ? 'checked' : '' %>
+      class="rounded border-gray-300" />
+    Notify on failure
+  </label>
+  <label class="flex items-center gap-2 text-sm text-gray-700">
+    <input type="checkbox" name="isActive" <%= (values.isActive !== 'off' && values.isActive !== false) ? 'checked' : '' %>
+      class="rounded border-gray-300" />
+    Active
+  </label>
+</div>

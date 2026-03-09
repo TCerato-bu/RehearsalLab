@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  hashedPassword String
+  role           Role     @default(ADMIN)
+  createdAt      DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+model Suite {
+  id              String    @id @default(cuid())
+  name            String
+  description     String?
+  environment     String    @default("staging")
+  envVars         Json?
+  parallelWorkers Int       @default(1)
+  cronSchedule    String?
+  webhookKey      String?
+  notifyOnFailure Boolean   @default(true)
+  notifyEmails    String[]
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  scripts         Script[]
+  runs            Run[]
+}
+
+model Script {
+  id         String   @id @default(cuid())
+  suiteId    String
+  name       String
+  filename   String
+  storageKey String
+  sizeBytes  Int?
+  createdAt  DateTime @default(now())
+  suite      Suite    @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+}
+
+model Run {
+  id          String     @id @default(cuid())
+  suiteId     String
+  status      RunStatus  @default(PENDING)
+  environment String
+  trigger     Trigger    @default(MANUAL)
+  startedAt   DateTime?
+  completedAt DateTime?
+  durationMs  Int?
+  totalTests  Int        @default(0)
+  passedTests Int        @default(0)
+  failedTests Int        @default(0)
+  aiSummary   String?
+  createdAt   DateTime   @default(now())
+  suite       Suite      @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  testResults TestResult[]
+  artifacts   Artifact[]
+}
+
+enum RunStatus {
+  PENDING
+  RUNNING
+  PASSED
+  FAILED
+  CANCELLED
+  ERROR
+}
+
+enum Trigger {
+  MANUAL
+  SCHEDULED
+  WEBHOOK
+}
+
+model TestResult {
+  id           String     @id @default(cuid())
+  runId        String
+  scriptName   String
+  status       TestStatus
+  durationMs   Int?
+  errorMessage String?
+  errorStack   String?
+  retries      Int        @default(0)
+  createdAt    DateTime   @default(now())
+  run          Run        @relation(fields: [runId], references: [id], onDelete: Cascade)
+}
+
+enum TestStatus {
+  PASSED
+  FAILED
+  SKIPPED
+  TIMED_OUT
+}
+
+model Artifact {
+  id         String       @id @default(cuid())
+  runId      String
+  type       ArtifactType
+  filename   String
+  storageKey String
+  storageUrl String
+  sizeBytes  Int?
+  createdAt  DateTime     @default(now())
+  run        Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
+}
+
+enum ArtifactType {
+  SCREENSHOT
+  VIDEO
+  TRACE
+  LOG
+}
+
+model Session {
+  sid    String   @id
+  sess   Json
+  expire DateTime
+}

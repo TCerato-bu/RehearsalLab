@@ -1,0 +1,356 @@
+RehearsalLab – MVP Product Specification
+
+RehearsalLab is a lightweight platform for hosting, running, and managing automated regression suites built with Playwright.
+
+It enables teams to:
+
+Host Playwright scripts
+
+Execute automated regression tests
+
+Schedule automated runs
+
+Trigger runs via webhooks
+
+Analyze failures and performance trends
+
+The MVP focuses on reliability, visibility, and ease of use.
+
+Platform Architecture
+Hosting
+
+Platform will be hosted on:
+
+Heroku
+
+Services
+Component	Technology
+Web App	Node.js / Express
+Test Runner	Playwright
+Queue System	Redis / BullMQ
+Database	Heroku Postgres
+Storage	Heroku Marketplace Object Storage
+Scheduler	Heroku Scheduler
+Storage Strategy
+
+All artifacts and test assets must be stored using Heroku Marketplace services.
+
+Database
+
+Heroku Postgres
+
+Stores:
+
+Suites
+
+Scripts metadata
+
+Test runs
+
+Test results
+
+environment configuration
+
+scheduling data
+
+Artifact Storage
+
+Use a Heroku object storage add-on such as:
+
+Bucketeer (S3 compatible)
+
+Cloudcube
+
+Amazon S3 via add-on
+
+Artifacts stored:
+
+Playwright screenshots
+
+Playwright trace files
+
+Test logs
+
+Video recordings
+
+Artifacts should be linked to each Run record.
+
+Notifications (MVP)
+
+For MVP, notifications will be email only.
+
+This simplifies delivery and avoids dependency on external messaging platforms.
+
+Notification Triggers
+
+Send email alerts when:
+
+A regression suite fails
+
+A critical test fails
+
+A scheduled run completes with failures
+
+Email Content
+
+Include:
+
+Suite name
+
+Environment
+
+Timestamp
+
+Pass / fail summary
+
+Link to run dashboard
+
+Failed tests summary
+
+Example:
+
+Subject: RehearsalLab Failure – Checkout Regression
+
+Suite: Checkout Regression
+Environment: staging
+Run Time: 02:03 AM
+
+Results:
+34 Passed
+2 Failed
+
+Failed Tests:
+- payment.spec.ts
+- order-confirmation.spec.ts
+
+View full report:
+https://rehearsal-lab.app/runs/48291
+Test Execution Architecture
+Runner Workers
+
+RehearsalLab will use worker dynos to execute Playwright tests.
+
+Workers:
+
+pull jobs from queue
+
+execute Playwright scripts
+
+upload artifacts
+
+store results
+
+Parallel Execution
+
+Parallel execution should be configurable per suite.
+
+Example configuration:
+
+parallelWorkers: 4
+
+Workers should execute tests concurrently to reduce runtime.
+
+Triggering Test Runs
+
+Test runs can be triggered in three ways.
+
+Manual
+
+Users initiate runs from the UI.
+
+Example:
+
+Run Suite → Checkout Regression
+Environment → staging
+Scheduled Runs
+
+Runs triggered automatically using cron.
+
+Example schedule:
+
+Nightly Regression
+0 2 * * *
+Webhook Triggers
+
+Allow external systems to trigger regression runs.
+
+Example use cases:
+
+CI/CD pipeline
+
+deployment complete
+
+GitHub push event
+
+Webhook endpoint:
+
+POST /api/run-suite
+
+Payload example:
+
+{
+  "suite": "checkout-regression",
+  "environment": "staging"
+}
+Dashboard (MVP)
+
+Provide a lightweight dashboard showing regression health.
+
+Top Metrics
+
+Display:
+
+total runs
+
+pass rate
+
+failed tests
+
+average runtime
+
+most failing tests
+
+Key Views
+Recent Runs
+Run ID
+Suite
+Environment
+Status
+Duration
+Timestamp
+Suite Health
+
+For each suite display:
+
+success rate
+
+average runtime
+
+last run result
+
+Failure Trends
+
+Chart showing:
+
+failures over time
+
+most common failing scripts
+
+Run Reports
+
+Each run must produce a detailed report.
+
+Run Metadata
+suite
+environment
+timestamp
+duration
+status
+Test Results
+
+Per test:
+
+script name
+status
+runtime
+error message
+Artifacts
+
+Attach:
+
+screenshots
+
+video
+
+trace files
+
+logs
+
+AI-Assisted Diagnostics (Lightweight MVP)
+
+Provide simple AI features that help developers diagnose failures quickly.
+
+AI Failure Summary
+
+Automatically generate a summary when tests fail.
+
+Example output:
+
+2 tests failed due to login timeout errors.
+Likely cause: authentication endpoint latency.
+Failure Grouping
+
+Group similar failures together to highlight patterns.
+
+Example:
+
+3 failures related to payment service
+Browser Recording Tool (Early Feature)
+
+Enable test creation through browser interaction recording.
+
+Possible implementation approaches:
+
+Playwright Codegen
+
+Browser extension
+
+Chrome DevTools recorder export
+
+Workflow:
+
+Record interaction
+
+Generate Playwright script
+
+Save script to RehearsalLab
+
+Assign to suite
+
+This feature is optional for MVP but highly valuable.
+
+MVP Success Criteria
+
+The MVP must enable teams to:
+
+Upload Playwright scripts
+
+Create regression suites
+
+Run tests on demand
+
+Schedule nightly regressions
+
+Trigger tests via webhook
+
+View results and artifacts
+
+Receive email alerts for failures
+
+Non-Goals for MVP
+
+The MVP intentionally excludes:
+
+Slack / Teams integrations
+
+Visual regression testing
+
+Advanced analytics
+
+distributed multi-region execution
+
+self-healing tests
+
+Design Principles
+
+RehearsalLab should emphasize:
+
+simplicity
+
+fast execution
+
+actionable diagnostics
+
+minimal configuration
+
+The platform should feel like a control center for automated regression.
