@@ -11,7 +11,7 @@ function optional(name: string, fallback: string): string {
 export const env = {
   NODE_ENV: optional('NODE_ENV', 'development'),
   DATABASE_URL: required('DATABASE_URL'),
-  REDIS_URL: required('REDIS_URL'),
+  REDIS_URL: process.env.REDIS_URL || process.env.REDISCLOUD_URL || (() => { throw new Error('Missing required environment variable: REDIS_URL or REDISCLOUD_URL'); })(),
   SESSION_SECRET: required('SESSION_SECRET'),
 
   BUCKETEER_AWS_ACCESS_KEY_ID: optional('BUCKETEER_AWS_ACCESS_KEY_ID', ''),
